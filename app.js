@@ -1,71 +1,119 @@
-const STORAGE_KEY = "debateHubData_v1";
-const seedDebates = [
- {id:1,title:"Is Artificial Intelligence making students more productive?",category:"Technology",description:"AI tools can explain difficult concepts and save time, but do they reduce independent thinking? Share your view.",author:"Team DebateHub",createdAt:Date.now()-3600000,agree:12,disagree:5,arguments:[{author:"Riya",side:"Agree",text:"AI can act like a personal tutor when students use it to understand concepts."},{author:"Arjun",side:"Disagree",text:"Depending on AI for every answer can weaken problem-solving skills."}]},
- {id:2,title:"Should college attendance be made flexible?",category:"Education",description:"Should students have more freedom to manage attendance, or is regular classroom participation essential?",author:"Campus Voice",createdAt:Date.now()-7200000,agree:8,disagree:9,arguments:[]},
- {id:3,title:"Can social media create meaningful social change?",category:"Society",description:"Online campaigns spread awareness quickly. But can likes and shares lead to real-world action?",author:"Open Forum",createdAt:Date.now()-86400000,agree:15,disagree:4,arguments:[]},
- {id:4,title:"Is a completely renewable energy future achievable?",category:"Environment",description:"Discuss the opportunities and challenges of shifting towards solar, wind and other clean energy sources.",author:"Green Minds",createdAt:Date.now()-172800000,agree:11,disagree:3,arguments:[]},
- {id:5,title:"Are streaming platforms better than cinema theatres?",category:"Entertainment",description:"Streaming is convenient, while theatres offer a shared big-screen experience. Which future do you prefer?",author:"ScreenTalk",createdAt:Date.now()-259200000,agree:6,disagree:7,arguments:[]},
- {id:6,title:"Should coding be taught from primary school?",category:"Education",description:"Would early coding education prepare children for the future, or add unnecessary pressure?",author:"Future Coders",createdAt:Date.now()-345600000,agree:10,disagree:2,arguments:[]}
-];
-let debates = loadDebates();
-let activeDebateId = null;
-function loadDebates(){try{const saved=localStorage.getItem(STORAGE_KEY);return saved?JSON.parse(saved):seedDebates;}catch{return seedDebates;}}
-function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(debates));}
-function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function relativeDate(ts){const days=Math.floor((Date.now()-ts)/86400000);if(days<=0)return "Today";if(days===1)return "1 day ago";return `${days} days ago`;}
-function render(){
- const query=document.getElementById("searchInput").value.toLowerCase().trim();
- const category=document.getElementById("categoryFilter").value;
- const sort=document.getElementById("sortFilter").value;
- let shown=debates.filter(d=>(category==="All"||d.category===category)&&(`${d.title} ${d.description} ${d.category}`).toLowerCase().includes(query));
- shown.sort((a,b)=>sort==="popular"?(b.agree+b.disagree)-(a.agree+a.disagree):b.createdAt-a.createdAt);
- document.getElementById("debateGrid").innerHTML=shown.map(d=>`
-  <article class="debate-card">
-   <div class="card-top"><span class="tag">${escapeHTML(d.category)}</span><span class="card-date">${relativeDate(d.createdAt)}</span></div>
-   <h3>${escapeHTML(d.title)}</h3><p class="card-description">${escapeHTML(d.description)}</p>
-   <div class="card-bottom"><span class="author">By ${escapeHTML(d.author)}</span><span class="card-stats">▲ ${d.agree} &nbsp; ▼ ${d.disagree}</span></div>
-   <button class="open-debate" data-open="${d.id}">View discussion → (${d.arguments.length} arguments)</button>
-  </article>`).join("");
- document.getElementById("emptyState").classList.toggle("hidden",shown.length!==0);
- document.getElementById("statDebates").textContent=debates.length;
- document.getElementById("statArguments").textContent=debates.reduce((n,d)=>n+d.arguments.length,0);
+const $ = s => document.querySelector(s);
+const state = { user: null, category: 'All', page: 'home', debates: [], activeDebate: null, authMode: 'login', replyTo: null, toastTimer: null };
+const api = async (url, options = {}) => {
+  const response = await fetch(url, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }, ...options });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'Something went wrong.');
+  return data;
+};
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const initials = name => (name || 'D').split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+function toast(message) { const el=$('#toast'); el.textContent=message; el.classList.add('show'); clearTimeout(state.toastTimer); state.toastTimer=setTimeout(()=>el.classList.remove('show'),2600); }
+function setUser(user) { state.user=user; renderAuth(); }
+function renderAuth() {
+  $('#authArea').innerHTML = state.user
+    ? `<button class="profile-pill" id="profileButton"><span class="avatar">${escapeHtml(initials(state.user.name))}</span><span>${escapeHtml(state.user.name.split(' ')[0])}</span></button><button class="btn btn-outline btn-small" id="logoutButton">Log out</button>`
+    : '<button class="btn btn-outline btn-small" data-auth="login">Log in</button><button class="btn btn-primary btn-small" data-auth="register">Join community <span>↗</span></button>';
 }
-function openDebate(id){
- activeDebateId=id;const d=debates.find(x=>x.id===id);if(!d)return;
- const dialog=document.getElementById("debateDialog");
- document.getElementById("dialogContent").innerHTML=`
-  <span class="tag">${escapeHTML(d.category)}</span><h2 class="dialog-title">${escapeHTML(d.title)}</h2>
-  <p class="dialog-description">${escapeHTML(d.description)}</p><p class="author">Started by ${escapeHTML(d.author)} · ${relativeDate(d.createdAt)}</p>
-  <div class="vote-row"><button class="vote-btn" data-vote="agree">▲ Agree (${d.agree})</button><button class="vote-btn" data-vote="disagree">▼ Disagree (${d.disagree})</button></div>
-  <h3>Share your argument</h3>
-  <form id="argumentForm" class="argument-form"><input id="argumentAuthor" maxlength="35" placeholder="Your name" value="Anonymous"><select id="argumentSide"><option>Agree</option><option>Disagree</option></select><textarea id="argumentText" rows="3" maxlength="500" required placeholder="Explain your point respectfully..."></textarea><button class="btn primary" type="submit">Post argument</button></form>
-  <h3>Community arguments (${d.arguments.length})</h3>
-  <div class="argument-list">${d.arguments.length?d.arguments.map(a=>`<div class="argument"><strong>${escapeHTML(a.author)} <span class="argument-side">${escapeHTML(a.side)}</span></strong><p>${escapeHTML(a.text)}</p></div>`).join(""):'<p class="muted">No arguments yet. Be the first to share a point of view.</p>'}</div>`;
- dialog.showModal();
+async function loadStats() {
+  const s=await api('/api/stats');
+  $('#statDebates').textContent=s.debates; $('#statMembers').textContent=s.members; $('#statArguments').textContent=s.arguments; $('#statVotes').textContent=s.votes;
 }
-document.getElementById("debateGrid").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openDebate(Number(b.dataset.open));});
-document.getElementById("dialogContent").addEventListener("click",e=>{
- const b=e.target.closest("[data-vote]");if(!b)return;
- const d=debates.find(x=>x.id===activeDebateId);if(!d)return;
- if(b.dataset.vote==="agree")d.agree++;else d.disagree++;save();openDebate(activeDebateId);render();
+async function loadDebates() {
+  const params=new URLSearchParams({q:$('#searchInput').value,sort:$('#sortSelect').value});
+  if(state.category!=='All') params.set('category',state.category);
+  const data=await api('/api/debates?'+params);
+  state.debates=data.debates; renderDebates();
+}
+function renderDebates() {
+  const grid=$('#debateGrid');
+  if(!state.debates.length){grid.innerHTML='<div class="empty-state"><b>No debates found just yet.</b>Try another search or be the first to start this conversation.</div>';return;}
+  grid.innerHTML=state.debates.map(d=>{
+    const total=d.agree_count+d.disagree_count;
+    return `<article class="debate-card"><div class="card-top"><span class="category-tag" data-category="${escapeHtml(d.category)}">${escapeHtml(d.category)}</span>${total+d.comment_count>=5?'<span class="trending-tag">✦ TRENDING</span>':''}</div><h3>${escapeHtml(d.title)}</h3><p>${escapeHtml(d.description)}</p><div class="card-author">Started by <button data-profile="${d.user_id}">${escapeHtml(d.author)}</button> · ${new Date(d.created_at.replace(' ','T')+'Z').toLocaleDateString()}</div><div class="card-bottom"><div class="vote-mini"><button class="${d.my_vote==='agree'?'chosen':''}" data-vote="${d.id}" data-choice="agree">↑ Agree ${d.agree_count}</button><button class="${d.my_vote==='disagree'?'chosen':''}" data-vote="${d.id}" data-choice="disagree">↓ Disagree ${d.disagree_count}</button></div><button class="card-comment" data-detail="${d.id}">◷ ${d.comment_count} comments</button></div></article>`;
+  }).join('');
+}
+function openAuth(mode) {
+  state.authMode=mode; const register=mode==='register';
+  $('#modalTitle').textContent=register?'Create your account':'Welcome back';
+  $('#modalSubtitle').textContent=register?'Join thoughtful conversations and share your perspective.':'Sign in to join the conversation.';
+  $('#nameField').classList.toggle('hidden',!register);
+  $('#authPassword').autocomplete=register?'new-password':'current-password';
+  $('#authSubmit').textContent=register?'Create account':'Log in';
+  $('#switchAuth').innerHTML=register?'Already a member? <button data-auth="login">Log in</button>':'New to Debate Hub? <button data-auth="register">Create an account</button>';
+  $('#authError').textContent=''; $('#authForm').reset(); $('#modalBackdrop').classList.remove('hidden');
+}
+function closeModal(id){$(id).classList.add('hidden');}
+async function showDetail(id) {
+  const debate=state.debates.find(d=>d.id===Number(id)); if(!debate)return;
+  state.activeDebate=debate; state.replyTo=null;
+  const data=await api(`/api/debates/${id}/comments`);
+  const comments=data.comments;
+  $('#detailContent').innerHTML=`<span class="category-tag">${escapeHtml(debate.category)}</span><h2 id="detailTitle">${escapeHtml(debate.title)}</h2><div class="card-author">Started by ${escapeHtml(debate.author)}</div><p class="detail-description">${escapeHtml(debate.description)}</p><div class="detail-votes"><button data-vote="${debate.id}" data-choice="agree">↑ Agree · ${debate.agree_count}</button><button data-vote="${debate.id}" data-choice="disagree">↓ Disagree · ${debate.disagree_count}</button></div><h3>Discussion (${comments.length})</h3><div class="comment-list">${comments.length?comments.map(c=>`<div class="comment ${c.parent_id?'reply':''}"><b>${escapeHtml(c.author)}</b><small>${new Date(c.created_at.replace(' ','T')+'Z').toLocaleString()}</small><p>${escapeHtml(c.body)}</p>${!c.parent_id?`<button class="reply-btn" data-reply="${c.id}">Reply</button>`:''}</div>`).join(''):'<p class="page-subtitle">No comments yet. Add the first thoughtful response.</p>'}</div><form class="comment-form" id="commentForm"><input id="commentInput" maxlength="1000" placeholder="${state.replyTo?'Write a reply...':'Add your perspective...'}" required><button>Post</button></form>`;
+  $('#detailBackdrop').classList.remove('hidden');
+}
+async function vote(id,choice) {
+  if(!state.user){openAuth('login');toast('Log in to cast your vote.');return;}
+  try{await api(`/api/debates/${id}/vote`,{method:'POST',body:JSON.stringify({choice})});await refresh();if(!$('#detailBackdrop').classList.contains('hidden'))await showDetail(id);}catch(e){toast(e.message);}
+}
+async function refresh(){await Promise.all([loadDebates(),loadStats()]);}
+function navigate(page) {
+  state.page=page; $('#leaderboardSection').classList.toggle('hidden',page!=='leaderboard'); $('#debatesSection').classList.toggle('hidden',page==='leaderboard');
+  $('#crumb').textContent=page==='leaderboard'?'Leaderboard':page==='explore'?'Explore debates':'Overview';
+  $('#pageTitle').innerHTML=page==='leaderboard'?'Community <em>leaderboard.</em>':page==='explore'?'Find your next <em>conversation.</em>':'Your voice. <em>Your viewpoint.</em>';
+  $('#pageSubtitle').textContent=page==='leaderboard'?'Recognizing members who make the community stronger.':page==='explore'?'Search ideas, explore topics and join the discussion.':'A place for curious minds to challenge ideas and shape perspectives.';
+  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===page));
+  if(page==='leaderboard')loadLeaderboard();
+  $('#sidebar').classList.remove('open');
+}
+async function loadLeaderboard(){
+  const data=await api('/api/leaderboard');
+  $('#leaderboardList').innerHTML=data.users.length?data.users.map((u,i)=>`<div class="leader-row"><span class="rank">#${i+1}</span><span class="leader-avatar">${escapeHtml(initials(u.name))}</span><div><div class="leader-name">${escapeHtml(u.name)}</div><div class="leader-meta">${u.debates} debates · ${u.votes_received} votes received · ${u.comments} comments</div></div><span class="leader-score">${u.debates*3+u.votes_received+u.comments} pts</span></div>`).join(''):'<div class="empty-state">No community activity yet.</div>';
+}
+async function openProfile(id){
+  try{const data=await api(`/api/users/${id}`);$('#detailContent').innerHTML=`<div class="leader-avatar">${escapeHtml(initials(data.user.name))}</div><h2 id="detailTitle">${escapeHtml(data.user.name)}</h2><p class="detail-description">${escapeHtml(data.user.bio||'A member of the Debate Hub community.')}</p><div class="eyebrow">DEBATES STARTED · ${data.debates.length}</div><div class="comment-list">${data.debates.map(d=>`<div class="comment"><b>${escapeHtml(d.title)}</b><p>${escapeHtml(d.category)} · ${d.vote_count} votes · ${d.comment_count} comments</p></div>`).join('')||'No debates started yet.'}</div>`;$('#detailBackdrop').classList.remove('hidden');}catch(e){toast(e.message);}
+}
+document.addEventListener('click',async e=>{
+  const auth=e.target.closest('[data-auth]');if(auth){openAuth(auth.dataset.auth);return;}
+  const nav=e.target.closest('[data-nav]');if(nav){e.preventDefault();navigate(nav.dataset.nav);return;}
+  const cat=e.target.closest('[data-category]');if(cat&&cat.dataset.category){state.category=cat.dataset.category;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('selected',x.dataset.filter===state.category));navigate('explore');loadDebates();return;}
+  const filter=e.target.closest('[data-filter]');if(filter){state.category=filter.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('selected',x===filter));loadDebates();return;}
+  const v=e.target.closest('[data-vote]');if(v){vote(Number(v.dataset.vote),v.dataset.choice);return;}
+  const detail=e.target.closest('[data-detail]');if(detail){showDetail(detail.dataset.detail);return;}
+  const profile=e.target.closest('[data-profile]');if(profile){openProfile(profile.dataset.profile);return;}
+  const reply=e.target.closest('[data-reply]');if(reply){state.replyTo=Number(reply.dataset.reply);$('#commentInput').placeholder='Write a reply...';$('#commentInput').focus();return;}
+  if(e.target.id==='createTop'||e.target.id==='heroExplore'){if(!state.user){openAuth('login');toast('Log in to create a debate.');}else $('#createBackdrop').classList.remove('hidden');}
+  if(e.target.id==='modalClose')closeModal('#modalBackdrop');
+  if(e.target.id==='createClose')closeModal('#createBackdrop');
+  if(e.target.id==='detailClose')closeModal('#detailBackdrop');
+  if(e.target.id==='logoutButton'){await api('/api/logout',{method:'POST'});setUser(null);toast('You have logged out.');}
+  if(e.target.id==='profileButton'&&state.user)openProfile(state.user.id);
 });
-document.getElementById("dialogContent").addEventListener("submit",e=>{
- if(e.target.id!=="argumentForm")return;e.preventDefault();
- const d=debates.find(x=>x.id===activeDebateId);if(!d)return;
- const text=document.getElementById("argumentText").value.trim();if(!text)return;
- d.arguments.push({author:document.getElementById("argumentAuthor").value.trim()||"Anonymous",side:document.getElementById("argumentSide").value,text});
- save();openDebate(activeDebateId);render();
+$('#modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')closeModal('#modalBackdrop');});
+$('#createBackdrop').addEventListener('click',e=>{if(e.target.id==='createBackdrop')closeModal('#createBackdrop');});
+$('#detailBackdrop').addEventListener('click',e=>{if(e.target.id==='detailBackdrop')closeModal('#detailBackdrop');});
+$('#authForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('#authError').textContent='';
+  const payload={email:$('#authEmail').value,password:$('#authPassword').value};
+  if(state.authMode==='register')payload.name=$('#authName').value;
+  try{const data=await api('/api/'+(state.authMode==='register'?'register':'login'),{method:'POST',body:JSON.stringify(payload)});setUser(data.user);closeModal('#modalBackdrop');toast(state.authMode==='register'?'Welcome to Debate Hub!':'Welcome back!');await refresh();}
+  catch(err){$('#authError').textContent=err.message;}
 });
-document.getElementById("debateForm").addEventListener("submit",e=>{
- e.preventDefault();
- const title=document.getElementById("titleInput").value.trim(),description=document.getElementById("descriptionInput").value.trim();
- if(!title||!description)return;
- debates.unshift({id:Date.now(),title,category:document.getElementById("newCategory").value,description,author:document.getElementById("authorInput").value.trim()||"Anonymous",createdAt:Date.now(),agree:0,disagree:0,arguments:[]});
- save();e.target.reset();document.getElementById("authorInput").value="Anonymous";document.getElementById("formMessage").textContent="Your debate has been published!";
- document.getElementById("categoryFilter").value="All";document.getElementById("searchInput").value="";document.getElementById("sortFilter").value="recent";render();
- document.getElementById("explore").scrollIntoView({behavior:"smooth"});
+$('#createForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('#createError').textContent='';
+  try{await api('/api/debates',{method:'POST',body:JSON.stringify({title:$('#debateTitle').value,description:$('#debateDescription').value,category:$('#debateCategory').value})});closeModal('#createBackdrop');$('#createForm').reset();state.category='All';document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('selected',x.dataset.filter==='All'));await refresh();toast('Your debate is now live!');}
+  catch(err){$('#createError').textContent=err.message;}
 });
-["searchInput","categoryFilter","sortFilter"].forEach(id=>document.getElementById(id).addEventListener("input",render));
-document.getElementById("closeDialog").addEventListener("click",()=>document.getElementById("debateDialog").close());
-document.getElementById("debateDialog").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close();});
-render();
+$('#detailBackdrop').addEventListener('submit',async e=>{
+  if(e.target.id!=='commentForm')return;e.preventDefault();
+  if(!state.user){closeModal('#detailBackdrop');openAuth('login');toast('Log in to comment.');return;}
+  const body=$('#commentInput').value;
+  try{await api(`/api/debates/${state.activeDebate.id}/comments`,{method:'POST',body:JSON.stringify({body,parentId:state.replyTo})});await refresh();await showDetail(state.activeDebate.id);toast('Comment added.');}
+  catch(err){toast(err.message);}
+});
+let searchTimer;$('#searchInput').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadDebates,220);});
+$('#sortSelect').addEventListener('change',loadDebates);
+$('#topSearch').addEventListener('click',()=>$('#searchInput').focus());
+$('#mobileMenu').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){['#modalBackdrop','#createBackdrop','#detailBackdrop'].forEach(closeModal);$('#sidebar').classList.remove('open');}});
+(async()=>{try{const me=await api('/api/me');setUser(me.user);await refresh();}catch(e){toast('Unable to connect to the server.');}})();

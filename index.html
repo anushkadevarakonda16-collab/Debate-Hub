@@ -1,72 +1,79 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Debate Hub - a virtual debate and discussion platform">
-  <title>Debate Hub | Speak. Discuss. Decide.</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10142b">
+  <meta name="description" content="Debate Hub — share ideas, challenge perspectives and join meaningful conversations.">
+  <title>Debate Hub | Your voice. Your viewpoint.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">D</span><span>Debate<span class="brand-accent">Hub</span></span></a>
-    <nav><a href="#explore">Explore</a><a href="#create">Start a debate</a></nav>
-    <a class="top-cta" href="#create">Create Debate <span>＋</span></a>
-  </header>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" data-nav="home"><span class="brand-mark">D</span><span>debate<span class="brand-light">hub</span><small>THINK. DISCUSS. GROW.</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="side-nav">
+        <a href="#" class="nav-link active" data-nav="home"><span>⌂</span> Overview</a>
+        <a href="#" class="nav-link" data-nav="explore"><span>◉</span> Explore debates</a>
+        <a href="#" class="nav-link" data-nav="leaderboard"><span>♛</span> Leaderboard</a>
+      </nav>
+      <div class="side-label categories-label">TOP CATEGORIES</div>
+      <nav class="side-nav category-nav">
+        <a href="#" class="nav-link" data-category="Technology"><i class="dot purple"></i> Technology</a>
+        <a href="#" class="nav-link" data-category="Education"><i class="dot blue"></i> Education</a>
+        <a href="#" class="nav-link" data-category="Society"><i class="dot pink"></i> Society</a>
+        <a href="#" class="nav-link" data-category="Environment"><i class="dot green"></i> Environment</a>
+      </nav>
+      <div class="sidebar-bottom"><div class="side-tip"><span class="tip-icon">✦</span><b>Good debates build better ideas.</b><p>Stay curious. Be respectful. Bring evidence.</p></div><div class="side-foot">© 2026 Debate Hub</div></div>
+    </aside>
 
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">YOUR VOICE. YOUR VIEWPOINT.</p>
-        <h1>Ideas get stronger<br>when we <em>debate.</em></h1>
-        <p class="hero-text">A space to share opinions, challenge ideas respectfully, and learn from different perspectives.</p>
-        <div class="hero-actions"><a class="btn primary" href="#explore">Explore discussions</a><a class="btn secondary" href="#create">Start a debate</a></div>
-        <div class="hero-note"><span class="live-dot"></span> Open conversations. Respectful minds.</div>
-      </div>
-      <div class="hero-art" aria-label="Debate illustration">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="speech speech-left">YES!</div><div class="speech speech-right">WHY?</div>
-        <div class="center-bubble">D<span>H</span></div>
-        <div class="art-caption">Different views.<br><strong>Better thinking.</strong></div>
-      </div>
-    </section>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Toggle navigation">☰</button>
+        <div class="breadcrumb">Community <span>/</span> <b id="crumb">Overview</b></div>
+        <div class="top-actions"><button class="icon-btn" id="topSearch" title="Focus search">⌕</button><div id="authArea"><button class="btn btn-outline btn-small" data-auth="login">Log in</button><button class="btn btn-primary btn-small" data-auth="register">Join community <span>↗</span></button></div></div>
+      </header>
 
-    <section class="stats">
-      <div><strong id="statDebates">0</strong><span>Debates</span></div>
-      <div><strong id="statArguments">0</strong><span>Arguments shared</span></div>
-      <div><strong>100%</strong><span>Open-mindedness</span></div>
-    </section>
+      <section class="content">
+        <div class="welcome-row"><div><div class="eyebrow"><span class="live-dot"></span> THE COMMUNITY SPACE</div><h1 id="pageTitle">Your voice. <em>Your viewpoint.</em></h1><p class="page-subtitle" id="pageSubtitle">A place for curious minds to challenge ideas and shape perspectives.</p></div><button class="btn btn-primary create-top" id="createTop">＋ Start a debate</button></div>
 
-    <section class="section" id="explore">
-      <div class="section-heading"><div><p class="eyebrow">THE COMMUNITY FLOOR</p><h2>Explore debates</h2><p class="muted">Choose a topic and make your point count.</p></div></div>
-      <div class="toolbar">
-        <label class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="Search debates or keywords..."></label>
-        <select id="categoryFilter" aria-label="Filter by category"><option value="All">All categories</option><option>Technology</option><option>Education</option><option>Society</option><option>Environment</option><option>Entertainment</option><option>Other</option></select>
-        <select id="sortFilter" aria-label="Sort debates"><option value="recent">Most recent</option><option value="popular">Most popular</option></select>
-      </div>
-      <div id="debateGrid" class="debate-grid"></div>
-      <p id="emptyState" class="empty hidden">No debates found. Try another search or start a new debate.</p>
-    </section>
+        <section class="hero-panel">
+          <div class="hero-copy"><span class="hero-kicker">THOUGHTS THAT MOVE US FORWARD</span><h2>Great ideas begin<br>with <span>a different view.</span></h2><p>Bring your perspective. Hear another side. Make the conversation count.</p><button class="btn btn-white" id="heroExplore">Explore conversations <span>→</span></button></div>
+          <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orb orb-main">D<span>H</span></div><div class="float-card float-one">✦ &nbsp; OPEN MINDS</div><div class="float-card float-two">IDEAS <b>↗</b></div><div class="spark spark-one">✧</div><div class="spark spark-two">✦</div></div>
+          <div class="hero-index">01 <span>— 03</span></div>
+        </section>
 
-    <section class="create-section" id="create">
-      <div><p class="eyebrow">HAVE SOMETHING TO SAY?</p><h2>Put your idea<br>on the table.</h2><p class="muted">Start a discussion and invite the community to think with you.</p></div>
-      <form id="debateForm" class="create-form">
-        <label>Debate title<input id="titleInput" maxlength="90" required placeholder="e.g. Is AI helping students learn better?"></label>
-        <label>Category<select id="newCategory"><option>Technology</option><option>Education</option><option>Society</option><option>Environment</option><option>Entertainment</option><option>Other</option></select></label>
-        <label>Short description<textarea id="descriptionInput" maxlength="500" required rows="4" placeholder="Explain the question and why people should discuss it..."></textarea></label>
-        <label>Your name<input id="authorInput" maxlength="35" placeholder="Anonymous" value="Anonymous"></label>
-        <button class="btn primary submit-btn" type="submit">Publish debate <span>↗</span></button>
-        <p id="formMessage" class="form-message" role="status"></p>
-      </form>
-    </section>
-  </main>
+        <section class="stats-grid" id="statsGrid">
+          <article class="stat-card"><span class="stat-icon violet">▤</span><div><strong id="statDebates">—</strong><small>Active debates</small></div><span class="stat-note">DISCUSSIONS</span></article>
+          <article class="stat-card"><span class="stat-icon blue">♙</span><div><strong id="statMembers">—</strong><small>Community members</small></div><span class="stat-note">PEOPLE</span></article>
+          <article class="stat-card"><span class="stat-icon pink">☷</span><div><strong id="statArguments">—</strong><small>Arguments shared</small></div><span class="stat-note">IDEAS</span></article>
+          <article class="stat-card"><span class="stat-icon green">↗</span><div><strong id="statVotes">—</strong><small>Votes cast</small></div><span class="stat-note">OPINIONS</span></article>
+        </section>
 
-  <footer><a class="brand" href="#"><span class="brand-mark">D</span><span>Debate<span class="brand-accent">Hub</span></span></a><p>Think freely. Debate respectfully. Grow together.</p><small>Student project · Virtual Debate and Discussion Platform</small></footer>
+        <section class="debates-section" id="debatesSection">
+          <div class="section-heading"><div><div class="eyebrow">THE CONVERSATION</div><h2 id="debatesHeading">Explore debates</h2><p>Discover perspectives worth thinking about.</p></div><div class="debate-controls"><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search debates..." aria-label="Search debates"></label><select id="sortSelect" aria-label="Sort debates"><option value="recent">Most recent</option><option value="trending">Trending</option></select></div></div>
+          <div class="filter-row"><button class="filter-chip selected" data-filter="All">All topics</button><button class="filter-chip" data-filter="Technology">Technology</button><button class="filter-chip" data-filter="Education">Education</button><button class="filter-chip" data-filter="Society">Society</button><button class="filter-chip" data-filter="Environment">Environment</button><button class="filter-chip" data-filter="Science">Science</button></div>
+          <div class="debate-grid" id="debateGrid"><div class="loading">Loading conversations...</div></div>
+        </section>
 
-  <dialog id="debateDialog" class="debate-dialog">
-    <button class="dialog-close" id="closeDialog" aria-label="Close">×</button>
-    <div id="dialogContent"></div>
-  </dialog>
-  <script src="js/app.js"></script>
+        <section class="leaderboard-section hidden" id="leaderboardSection"><div class="section-heading"><div><div class="eyebrow">COMMUNITY RECOGNITION</div><h2>Leaderboard</h2><p>Celebrating members who keep ideas moving.</p></div></div><div id="leaderboardList" class="leaderboard-list"></div></section>
+
+        <footer class="footer"><a class="brand footer-brand" href="#"><span class="brand-mark">D</span><span>debate<span class="brand-light">hub</span></span></a><span>Make room for another point of view.</span><span>Built for better conversations ✦</span></footer>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modalBackdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Close">×</button><div class="eyebrow">DEBATE HUB COMMUNITY</div><h2 id="modalTitle">Welcome back</h2><p class="modal-sub" id="modalSubtitle">Sign in to join the conversation.</p><form id="authForm"><div id="nameField" class="field hidden"><label for="authName">Your name</label><input id="authName" name="name" autocomplete="name" placeholder="e.g. Anusha"></div><div class="field"><label for="authEmail">Email address</label><input id="authEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><div class="field"><label for="authPassword">Password</label><input id="authPassword" name="password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></div><p class="form-error" id="authError"></p><button class="btn btn-primary full-btn" id="authSubmit">Log in</button></form><p class="switch-auth" id="switchAuth">New to Debate Hub? <button data-auth="register">Create an account</button></p><div class="demo-note">Demo account: community@debatehub.demo / DebateHub123!</div></section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="createBackdrop"><section class="modal create-modal" role="dialog" aria-modal="true" aria-labelledby="createTitle"><button class="modal-close" id="createClose" aria-label="Close">×</button><div class="eyebrow">START SOMETHING MEANINGFUL</div><h2 id="createTitle">Create a debate</h2><p class="modal-sub">A thoughtful question can open a whole new perspective.</p><form id="createForm"><div class="field"><label for="debateTitle">Debate title</label><input id="debateTitle" maxlength="120" required placeholder="What question should we explore?"></div><div class="field"><label for="debateDescription">Add context</label><textarea id="debateDescription" rows="5" maxlength="2000" required placeholder="Explain the topic and why it matters. Share enough context for others to form an opinion..."></textarea></div><div class="field"><label for="debateCategory">Category</label><select id="debateCategory"><option>Technology</option><option>Education</option><option>Society</option><option>Environment</option><option>Politics</option><option>Science</option><option>Lifestyle</option><option>Other</option></select></div><p class="form-error" id="createError"></p><button class="btn btn-primary full-btn">Publish debate ↗</button></form></section></div>
+
+  <div class="modal-backdrop hidden" id="detailBackdrop"><section class="modal detail-modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle"><button class="modal-close" id="detailClose" aria-label="Close">×</button><div id="detailContent"></div></section></div>
+  <div class="toast" id="toast" role="status"></div>
 </body>
 </html>
