@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Debate Hub - a virtual debate and discussion platform">
+  <title>Debate Hub | Speak. Discuss. Decide.</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">D</span><span>Debate<span class="brand-accent">Hub</span></span></a>
+    <nav><a href="#explore">Explore</a><a href="#create">Start a debate</a></nav>
+    <a class="top-cta" href="#create">Create Debate <span>＋</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR VOICE. YOUR VIEWPOINT.</p>
+        <h1>Ideas get stronger<br>when we <em>debate.</em></h1>
+        <p class="hero-text">A space to share opinions, challenge ideas respectfully, and learn from different perspectives.</p>
+        <div class="hero-actions"><a class="btn primary" href="#explore">Explore discussions</a><a class="btn secondary" href="#create">Start a debate</a></div>
+        <div class="hero-note"><span class="live-dot"></span> Open conversations. Respectful minds.</div>
+      </div>
+      <div class="hero-art" aria-label="Debate illustration">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="speech speech-left">YES!</div><div class="speech speech-right">WHY?</div>
+        <div class="center-bubble">D<span>H</span></div>
+        <div class="art-caption">Different views.<br><strong>Better thinking.</strong></div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div><strong id="statDebates">0</strong><span>Debates</span></div>
+      <div><strong id="statArguments">0</strong><span>Arguments shared</span></div>
+      <div><strong>100%</strong><span>Open-mindedness</span></div>
+    </section>
+
+    <section class="section" id="explore">
+      <div class="section-heading"><div><p class="eyebrow">THE COMMUNITY FLOOR</p><h2>Explore debates</h2><p class="muted">Choose a topic and make your point count.</p></div></div>
+      <div class="toolbar">
+        <label class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="Search debates or keywords..."></label>
+        <select id="categoryFilter" aria-label="Filter by category"><option value="All">All categories</option><option>Technology</option><option>Education</option><option>Society</option><option>Environment</option><option>Entertainment</option><option>Other</option></select>
+        <select id="sortFilter" aria-label="Sort debates"><option value="recent">Most recent</option><option value="popular">Most popular</option></select>
+      </div>
+      <div id="debateGrid" class="debate-grid"></div>
+      <p id="emptyState" class="empty hidden">No debates found. Try another search or start a new debate.</p>
+    </section>
+
+    <section class="create-section" id="create">
+      <div><p class="eyebrow">HAVE SOMETHING TO SAY?</p><h2>Put your idea<br>on the table.</h2><p class="muted">Start a discussion and invite the community to think with you.</p></div>
+      <form id="debateForm" class="create-form">
+        <label>Debate title<input id="titleInput" maxlength="90" required placeholder="e.g. Is AI helping students learn better?"></label>
+        <label>Category<select id="newCategory"><option>Technology</option><option>Education</option><option>Society</option><option>Environment</option><option>Entertainment</option><option>Other</option></select></label>
+        <label>Short description<textarea id="descriptionInput" maxlength="500" required rows="4" placeholder="Explain the question and why people should discuss it..."></textarea></label>
+        <label>Your name<input id="authorInput" maxlength="35" placeholder="Anonymous" value="Anonymous"></label>
+        <button class="btn primary submit-btn" type="submit">Publish debate <span>↗</span></button>
+        <p id="formMessage" class="form-message" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer><a class="brand" href="#"><span class="brand-mark">D</span><span>Debate<span class="brand-accent">Hub</span></span></a><p>Think freely. Debate respectfully. Grow together.</p><small>Student project · Virtual Debate and Discussion Platform</small></footer>
+
+  <dialog id="debateDialog" class="debate-dialog">
+    <button class="dialog-close" id="closeDialog" aria-label="Close">×</button>
+    <div id="dialogContent"></div>
+  </dialog>
+  <script src="js/app.js"></script>
+</body>
+</html>
